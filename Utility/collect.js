@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require('discord.js');
 const { Op } = require('sequelize');
+const { isPublicChannel } = require('./logging/helpers');
 
 /**
  * Évènements de collecte : un émoji apparaît en réaction sous des messages, proportionnellement à l'activité
@@ -99,6 +100,8 @@ async function getCurrentEvent(Client, guildID) {
 const channelChain = (channel) => [channel.id, channel.parentId, channel.parent?.parentId].filter(Boolean);
 
 function isEligibleChannel(Client, event, channel) {
+    // Les émojis n'apparaissent que dans les salons publics (jamais en interne, tickets ou fils privés)
+    if (!isPublicChannel(Client, channel)) return false;
     const chain = channelChain(channel);
     if (event.channelID && !chain.includes(event.channelID)) return false;
     const ignored = Client.settings?.collect?.ignoredChannelIDs ?? [];
