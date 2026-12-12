@@ -342,21 +342,34 @@ module.exports = async (Client) => {
     const rest = new REST({ version: '9' }).setToken(Client.token);
 
     try {
+        // Une commande « Entry Point » (activité Discord) ne peut pas être supprimée par une mise à jour globale :
+        // on la relit et on la renvoie telle quelle, sinon Discord rejette toute la publication
+        const existing = await rest.get(Routes.applicationCommands(Client.user.id));
+        const entryPoints = existing
+            .filter(command => command.type === ApplicationCommandType.PrimaryEntryPoint)
+            .map(({ id, name, description, type, handler, integration_types, contexts }) =>
+                ({ id, name, description, type, handler, integration_types, contexts }));
+
         await rest.put(
             Routes.applicationCommands(Client.user.id),
             // Installation sur le serveur (0) explicite : sans cela, Discord applique le réglage par défaut du
             // portail développeur, qui peut être « installation utilisateur » (commandes visibles en MP seulement)
-            { body: commands.map(command => ({ ...command, integration_types: [0] })) }
+            { body: [...commands.map(command => ({ ...command, integration_types: [0] })), ...entryPoints] }
         );
+    } catch (e) {
+        Client.log.error(e)
+    }
 
-        for (let i in guildCommands) {
+    // Commandes de serveur publiées à part : un échec de la publication globale ne doit pas les bloquer
+    for (let i in guildCommands) {
+        try {
             await rest.put(
                 Routes.applicationGuildCommands(Client.user.id, i),
                 { body: guildCommands[i] }
             );
+        } catch (e) {
+            Client.log.error(e)
         }
-    } catch (e) {
-        Client.log.error(e)
     }
 
     Client.log.info('Commands publication has been completed');
