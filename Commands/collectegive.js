@@ -27,9 +27,9 @@ module.exports = {
         score.count = Math.max(0, score.count + amount);
         await score.save();
 
+        // Réponse publique : le don ou le retrait est visible de tous (les erreurs restent éphémères)
         interaction.reply({
-            embeds: [new EmbedBuilder().setColor('8cc088').setDescription(`🍀 | ${user} possède maintenant **${score.count.toLocaleString('fr-FR')}** ${event.emoji} pour **${event.name}**.`)],
-            flags: MessageFlags.Ephemeral
+            embeds: [new EmbedBuilder().setColor('8cc088').setDescription(`🍀 | ${user} possède maintenant **${score.count.toLocaleString('fr-FR')}** ${event.emoji} pour **${event.name}**.`)]
         });
     }
 };
