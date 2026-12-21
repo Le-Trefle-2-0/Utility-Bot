@@ -9,6 +9,7 @@ const closeExceptions = require('../Utility/closeExceptions');
 const modVoice = require('../Utility/modVoice');
 const memberVerification = require('../Utility/memberVerification');
 const { startTicker: startCollectTicker } = require('../Utility/collect');
+const { startTicker: startGiveawayTicker } = require('../Utility/giveaways');
 
 module.exports = async (Client) => {
     disableValidators();
@@ -379,6 +380,9 @@ module.exports = async (Client) => {
 
     // Évènements de collecte : annonces de début et de fin
     startCollectTicker(Client);
+
+    // Giveaways : tirage automatique à la date de fin (y compris ceux échus pendant un redémarrage)
+    startGiveawayTicker(Client);
 
     // Le suivi des invitations est initialisé dans Utility/logging/botLifecycle.js
 }
