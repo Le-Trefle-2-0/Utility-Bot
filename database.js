@@ -352,6 +352,33 @@ module.exports = async (Client) => {
         indexes: [{ unique: true, fields: ['messageID'] }]
     }).sync();
 
+    // Giveaways : un message avec un bouton de participation, tirage au sort automatique à la date de fin
+    Client.Giveaways = await syncModel(Client.db.define('giveaways', {
+        id: { type: sequelize.INTEGER, primaryKey: true, autoIncrement: true },
+        guildID: { type: sequelize.STRING, allowNull: false },
+        channelID: { type: sequelize.STRING, allowNull: false },
+        messageID: { type: sequelize.STRING, allowNull: true },     // renseigné une fois le message envoyé
+        prize: { type: sequelize.STRING, allowNull: false },
+        description: { type: sequelize.TEXT, allowNull: true },
+        winnerCount: { type: sequelize.INTEGER, allowNull: false, defaultValue: 1 },
+        hostID: { type: sequelize.STRING, allowNull: false },
+        endsAt: { type: sequelize.DATE, allowNull: false },
+        ended: { type: sequelize.BOOLEAN, allowNull: false, defaultValue: false },
+        requiredRoleID: { type: sequelize.STRING, allowNull: true },
+        minLevel: { type: sequelize.INTEGER, allowNull: true },
+        winners: { type: sequelize.TEXT, allowNull: false, defaultValue: '[]' } // JSON : IDs des gagnants (rerolls inclus)
+    }, {
+        indexes: [{ fields: ['ended', 'endsAt'] }, { fields: ['messageID'] }, { fields: ['guildID', 'channelID'] }]
+    }));
+
+    Client.GiveawayEntries = await syncModel(Client.db.define('giveawayentries', {
+        id: { type: sequelize.INTEGER, primaryKey: true, autoIncrement: true },
+        giveawayID: { type: sequelize.INTEGER, allowNull: false },
+        userID: { type: sequelize.STRING, allowNull: false }
+    }, {
+        indexes: [{ unique: true, fields: ['giveawayID', 'userID'] }]
+    }));
+
     Client.Timeouts = await syncModel(Client.db.define('timeouts', {
         id: {
             type: sequelize.INTEGER,
